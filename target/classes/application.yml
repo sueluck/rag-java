@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: rag-demo-java
+
+# 与 rag-demo Python 版语义对齐；生产请用环境变量覆盖密钥与 URL
+rag:
+  project-root: ${user.dir}
+  sqlite-filename: rag_demo.db
+  data-dir: data
+  max-ingest-file-bytes: 52428800
+
+  elasticsearch:
+    url: ${ES_URL:http://localhost:9200}
+    index-chunks: rag_chunks
+    index-tables: rag_tables
+    skip-on-failure: false
+
+  embedding:
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+    api-key: ${OPENAI_API_KEY:}
+    model: ${EMBEDDING_MODEL:text-embedding-3-small}
+    # 与所用嵌入模型一致（如 bge-m3 为 1024）；设为 0 跳过维度校验
+    dimensions: ${EMBEDDING_DIMS:1536}
+    path: /embeddings
+
+  llm:
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+    api-key: ${OPENAI_API_KEY:}
+    model: ${OPENAI_MODEL:gpt-4o-mini}
+    path: /chat/completions
+
+  chunk:
+    size-chars: 512
+    overlap-chars: 102
+    extra-split-markers: ""
+
+  retrieval:
+    top-k-vec: 20
+    top-k-bm25-chunks: 20
+    top-k-bm25-tables: 10
+    top-k-rerank: 5
+    rerank-max-candidates: 30
+    rrf-fusion-k: 60
+    rrf-weights: "1.0,1.0,1.0"
+    context-max-chars: 12000
+    rerank-passage-max-chars: 512
+    multi-query-max: 4
+
+  query-expansion:
+    synonyms-json: ${QUERY_EXPANSION_SYNONYMS_JSON:}
+
+  behavior:
+    refuse-without-evidence: ${REFUSE_ANSWER_WITHOUT_EVIDENCE:true}
+    answer-min-rerank-score: ${ANSWER_MIN_RERANK_SCORE:}
+    pii-mask-on-ingest: ${PII_MASK_ON_INGEST:false}
+    query-llm-rewrite: ${QUERY_LLM_REWRITE_FOR_RETRIEVAL:false}
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.ragdemo: INFO
